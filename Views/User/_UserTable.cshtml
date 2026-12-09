@@ -1,0 +1,108 @@
+@model UserListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Email / Tên đăng nhập</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Email</th>
+                <th scope="col">Trạng thái tài khoản</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Không tìm thấy người dùng phù hợp.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var user in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <span class="d-block">@user.Email</span>
+                            <small class="text-muted">@user.UserName</small>
+                        </td>
+                        <td>
+                            @if (user.Roles.Count == 0)
+                            {
+                                <span class="text-muted">Chưa gán vai trò</span>
+                            }
+                            else
+                            {
+                                @foreach (var role in user.Roles)
+                                {
+                                    <span class="badge text-bg-secondary me-1">@role</span>
+                                }
+                            }
+                        </td>
+                        <td>
+                            @if (user.EmailConfirmed)
+                            {
+                                <span class="badge text-bg-success">Đã xác nhận</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">Chưa xác nhận</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsLocked)
+                            {
+                                <span class="badge text-bg-danger">Đã khóa</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Đang hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a class="btn btn-outline-primary btn-sm"
+                                   href="@Url.Action("AssignRoles", "User", new { id = user.Id })"
+                                   data-modal-url="@Url.Action("AssignRoles", "User", new { id = user.Id })">Gán vai trò</a>
+                                @if (!user.IsCurrentUser)
+                                {
+                                    <a class="btn btn-sm @(user.IsLocked ? "btn-outline-success" : "btn-outline-danger")"
+                                       href="@Url.Action("SetLockout", "User", new { id = user.Id })"
+                                       data-modal-url="@Url.Action("SetLockout", "User", new { id = user.Id })">@(user.IsLocked ? "Mở khóa" : "Khóa")</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang người dùng">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "User", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)" aria-label="Trang trước">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)"
+                    aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link"
+                       href="@Url.Action("Table", "User", new { searchTerm = Model.SearchTerm, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "User", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)" aria-label="Trang sau">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

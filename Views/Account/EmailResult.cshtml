@@ -1,0 +1,16 @@
+@model _678iop.ViewModels.EmailResultViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var alertClass = Model.Succeeded ? "alert-success" : "alert-danger";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert @alertClass" role="status">
+            <h1 class="h4">@Model.Title</h1>
+            <p class="mb-3">@Model.Message</p>
+            <a asp-action="Login" class="btn btn-primary">Đến trang đăng nhập</a>
+        </div>
+    </div>
+</div>

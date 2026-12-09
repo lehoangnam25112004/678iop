@@ -1,0 +1,91 @@
+@model RoleListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Tên vai trò</th>
+                <th scope="col">Người dùng được gán</th>
+                <th scope="col">Loại</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">Không tìm thấy vai trò phù hợp.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var role in Model.Items)
+                {
+                    <tr>
+                        <td>@role.Name</td>
+                        <td>@role.AssignedUserCount</td>
+                        <td>
+                            @if (role.IsSystemRole)
+                            {
+                                <span class="badge text-bg-secondary">Hệ thống</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-primary">Tùy chỉnh</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác vai trò @role.Name">
+                                <a class="btn btn-outline-secondary"
+                                   href="@Url.Action("Details", "Role", new { id = role.Id })"
+                                   data-modal-url="@Url.Action("Details", "Role", new { id = role.Id })">Chi tiết</a>
+                                @if (!string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <a class="btn btn-outline-info"
+                                       href="@Url.Action("Permissions", "Role", new { id = role.Id })"
+                                       data-modal-url="@Url.Action("Permissions", "Role", new { id = role.Id })">Phân quyền</a>
+                                }
+                                @if (!role.IsSystemRole)
+                                {
+                                    <a class="btn btn-outline-primary"
+                                       href="@Url.Action("Edit", "Role", new { id = role.Id })"
+                                       data-modal-url="@Url.Action("Edit", "Role", new { id = role.Id })">Sửa</a>
+                                    <a class="btn btn-outline-danger"
+                                       href="@Url.Action("Delete", "Role", new { id = role.Id })"
+                                       data-modal-url="@Url.Action("Delete", "Role", new { id = role.Id })">Xóa</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang vai trò">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "Role", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)" aria-label="Trang trước">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)"
+                    aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link"
+                       href="@Url.Action("Table", "Role", new { searchTerm = Model.SearchTerm, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link"
+                   href="@Url.Action("Table", "Role", new { searchTerm = Model.SearchTerm, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)" aria-label="Trang sau">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

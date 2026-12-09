@@ -1,0 +1,59 @@
+@model RolePermissionViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="rolePermissionsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        @if (Model.IsAdminRole)
+        {
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="rolePermissionsTitle">Quyền của vai trò @Model.RoleName</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info mb-0">Vai trò Admin luôn có toàn quyền trên toàn hệ thống.</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <form asp-action="UpdatePermissions" method="post" class="modal-content">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="RoleId" value="@Model.RoleId" />
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="rolePermissionsTitle">Phân quyền: @Model.RoleName</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <p class="text-muted">Chọn các chức năng mà vai trò này được phép sử dụng. Quyền có hiệu lực ngay sau khi lưu.</p>
+                    @for (var groupIndex = 0; groupIndex < Model.Groups.Count; groupIndex++)
+                    {
+                        var group = Model.Groups[groupIndex];
+                        <fieldset class="mb-3">
+                            <legend class="fs-6 fw-semibold">@group.ControllerName</legend>
+                            <div class="row row-cols-1 row-cols-md-2 g-2">
+                                @foreach (var action in group.Actions)
+                                {
+                                    var checkboxId = $"permission-{groupIndex}-{action.ActionName}";
+                                    <div class="col">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="SelectedActions" id="@checkboxId"
+                                                   value="@action.Key"
+                                                   checked="@(action.IsAllowed ? "checked" : null)" />
+                                            <label class="form-check-label" for="@checkboxId">@action.ActionName</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu quyền</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

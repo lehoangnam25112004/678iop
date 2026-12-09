@@ -1,0 +1,26 @@
+@model UserRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="lockoutTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="SetLockout" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="isLocked" value="@(!Model.IsLocked)" />
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="lockoutTitle">@(Model.IsLocked ? "Mở khóa tài khoản" : "Khóa tài khoản")</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <p>Bạn có chắc muốn @(Model.IsLocked ? "mở khóa" : "khóa") tài khoản <strong>@Model.Email</strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn @(Model.IsLocked ? "btn-success" : "btn-danger")"
+                            disabled="@Model.IsCurrentUser">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

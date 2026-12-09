@@ -1,0 +1,29 @@
+@model RoleDetailViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="roleDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="roleDetailTitle">Chi tiết vai trò</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Tên vai trò</dt>
+                    <dd class="col-sm-7">@Model.Name</dd>
+                    <dt class="col-sm-5">Người dùng được gán</dt>
+                    <dd class="col-sm-7">@Model.AssignedUserCount</dd>
+                    <dt class="col-sm-5">Loại</dt>
+                    <dd class="col-sm-7">@(Model.IsSystemRole ? "Vai trò hệ thống" : "Vai trò tùy chỉnh")</dd>
+                </dl>
+                @if (Model.IsSystemRole)
+                {
+                    <div class="alert alert-info mt-3 mb-0">Vai trò hệ thống không thể đổi tên hoặc xóa.</div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

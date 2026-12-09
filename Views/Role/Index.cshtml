@@ -1,0 +1,38 @@
+@model RoleListViewModel
+@{
+    ViewData["Title"] = "Quản lý vai trò";
+}
+
+<section id="role-management" data-table-url="@Url.Action("Table", "Role")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý vai trò</h1>
+            <p class="text-muted mb-0">Tạo và quản lý vai trò được gán cho tài khoản.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "Role")">
+            Tạo vai trò
+        </button>
+    </div>
+
+    <form id="role-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+            <label for="role-search" class="visually-hidden">Tìm vai trò</label>
+            <input id="role-search" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control" type="search" placeholder="Tìm theo tên vai trò..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="role-operation-message" class="alert d-none" role="alert"></div>
+    <div id="role-table-container">
+        <partial name="_RoleTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/roles.js" asp-append-version="true"></script>
+}

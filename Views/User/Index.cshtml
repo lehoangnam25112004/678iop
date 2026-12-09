@@ -1,0 +1,37 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<section id="user-management"
+         data-table-url="@Url.Action("Table", "User")"
+         data-current-user-id="@Model.CurrentUserId">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý người dùng</h1>
+            <p class="text-muted mb-0">Gán vai trò và khóa hoặc mở khóa tài khoản.</p>
+        </div>
+    </div>
+
+    <form id="user-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+            <label for="user-search" class="visually-hidden">Tìm người dùng</label>
+            <input id="user-search" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control" type="search" placeholder="Tìm theo email hoặc tên đăng nhập..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div id="user-operation-message" class="alert d-none" role="alert"></div>
+    <div id="user-table-container">
+        <partial name="_UserTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

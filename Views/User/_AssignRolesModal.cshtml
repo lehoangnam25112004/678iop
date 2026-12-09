@@ -1,0 +1,42 @@
+@model UserRoleAssignmentViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="assignUserRolesTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="AssignRoles" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="UserId" value="@Model.UserId" />
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="assignUserRolesTitle">Gán vai trò</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Chọn vai trò cho <strong>@Model.Email</strong>.</p>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    @if (Model.Roles.Count == 0)
+                    {
+                        <div class="alert alert-warning mb-0">Chưa có vai trò nào. Hãy tạo vai trò trước.</div>
+                    }
+                    else
+                    {
+                        @for (var index = 0; index < Model.Roles.Count; index++)
+                        {
+                            var role = Model.Roles[index];
+                            var checkboxId = $"user-role-{index}";
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="SelectedRoles"
+                                       id="@checkboxId" value="@role.Name"
+                                       checked="@(role.Selected ? "checked" : null)" />
+                                <label class="form-check-label" for="@checkboxId">@role.Name</label>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" disabled="@(Model.Roles.Count == 0)">Lưu vai trò</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
