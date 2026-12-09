@@ -1,0 +1,59 @@
+@model LoanSlipFormViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="createLoanTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="createLoanTitle">Thêm phiếu mượn</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Code" class="form-label"></label>
+                            <input asp-for="Code" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="Code" class="text-danger loan-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BorrowerName" class="form-label"></label>
+                            <input asp-for="BorrowerName" class="form-control" />
+                            <span asp-validation-for="BorrowerName" class="text-danger loan-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BookId" class="form-label"></label>
+                            <select asp-for="BookId" asp-items="Model.BookOptions" class="form-select">
+                                <option value="">-- Chọn đầu sách --</option>
+                            </select>
+                            <span asp-validation-for="BookId" class="text-danger loan-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LoanFee" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="LoanFee" class="form-control" type="number" min="0" step="0.01" />
+                                <span class="input-group-text">₫</span>
+                            </div>
+                            <span asp-validation-for="LoanFee" class="text-danger loan-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LoanDate" class="form-label"></label>
+                            <input asp-for="LoanDate" class="form-control" type="date" />
+                            <span asp-validation-for="LoanDate" class="text-danger loan-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DueDate" class="form-label"></label>
+                            <input asp-for="DueDate" class="form-control" type="date" />
+                            <span asp-validation-for="DueDate" class="text-danger loan-validation"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm phiếu mượn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

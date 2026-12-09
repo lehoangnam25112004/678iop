@@ -14,6 +14,7 @@
 <body>
     @{
         var canViewHome = await PermissionService.IsAllowedAsync(User, "Home", "Index");
+        var canViewLoanSlips = await PermissionService.IsAllowedAsync(User, "LoanSlip", "Index");
         var canViewUsers = await PermissionService.IsAllowedAsync(User, "User", "Index");
         var canViewRoles = await PermissionService.IsAllowedAsync(User, "Role", "Index");
     }
@@ -35,6 +36,12 @@
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            @if (canViewLoanSlips)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="LoanSlip" asp-action="Index">Phiếu mượn</a>
+                                </li>
+                            }
                             @if (canViewUsers)
                             {
                                 <li class="nav-item">

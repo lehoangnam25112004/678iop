@@ -1,0 +1,44 @@
+@model LoanSlipListViewModel
+@{
+    ViewData["Title"] = "Quản lý phiếu mượn";
+}
+
+<section id="loan-management" data-table-url="@Url.Action("Table", "LoanSlip")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý phiếu mượn</h1>
+            <p class="text-muted mb-0">Tìm kiếm, lọc và quản lý phiếu mượn sách.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "LoanSlip")">Thêm phiếu mượn</button>
+    </div>
+
+    <form id="loan-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-8 col-md-5">
+            <label for="loan-search" class="visually-hidden">Tìm phiếu mượn</label>
+            <input id="loan-search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   type="search" placeholder="Tìm theo mã phiếu, người mượn hoặc sách..." />
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <label for="loan-book-filter" class="visually-hidden">Lọc theo đầu sách</label>
+            <select id="loan-book-filter" name="bookId" class="form-select">
+                <option value="">Tất cả đầu sách</option>
+                @foreach (var book in Model.BookOptions)
+                {
+                    <option value="@book.Value" selected="@(book.Selected ? "selected" : null)">@book.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Áp dụng</button></div>
+    </form>
+
+    <div id="loan-operation-message" class="alert d-none" role="alert"></div>
+    <div id="loan-table-container">
+        <partial name="_LoanSlipTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/loanslips.js" asp-append-version="true"></script>
+}

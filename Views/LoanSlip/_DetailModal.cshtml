@@ -1,0 +1,23 @@
+@model LoanSlipRowViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="loanDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="loanDetailTitle">Chi tiết phiếu mượn</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Mã phiếu</dt><dd class="col-sm-8">@Model.Code</dd>
+                    <dt class="col-sm-4">Người mượn</dt><dd class="col-sm-8">@Model.BorrowerName</dd>
+                    <dt class="col-sm-4">Đầu sách</dt><dd class="col-sm-8">@Model.BookTitle <span class="text-muted">(@Model.BookCode)</span></dd>
+                    <dt class="col-sm-4">Ngày mượn</dt><dd class="col-sm-8">@Model.LoanDate.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Hạn trả</dt><dd class="col-sm-8">@Model.DueDate.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Phí mượn</dt><dd class="col-sm-8">@Model.LoanFee.ToString("N2") ₫</dd>
+                </dl>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button></div>
+        </div>
+    </div>
+</div>
