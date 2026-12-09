@@ -71,7 +71,7 @@ public class AccountController(
             Title = sent ? "Kiểm tra email" : "Tài khoản đã tạo",
             Message = sent
                 ? "Nếu email hợp lệ, hướng dẫn xác nhận tài khoản đã được gửi."
-                : "Tài khoản đã được tạo nhưng email chưa gửi. Kiểm tra cấu hình SMTP; liên kết xác nhận được ghi trong log Development.",
+                : "Tài khoản đã được tạo nhưng email chưa gửi. Vui lòng gửi lại email xác nhận hoặc liên hệ quản trị viên.",
             Succeeded = sent
         });
     }
@@ -148,7 +148,7 @@ public class AccountController(
                 return View("EmailResult", new EmailResultViewModel
                 {
                     Title = "Email chưa được gửi",
-                    Message = "Kiểm tra cấu hình SMTP; liên kết xác nhận được ghi trong log Development.",
+                    Message = "Không thể gửi email xác nhận. Vui lòng thử lại hoặc liên hệ quản trị viên.",
                     Succeeded = false
                 });
             }
@@ -199,7 +199,7 @@ public class AccountController(
                 return View("EmailResult", new EmailResultViewModel
                 {
                     Title = "Email chưa được gửi",
-                    Message = "Kiểm tra cấu hình SMTP; liên kết đặt lại mật khẩu được ghi trong log Development.",
+                    Message = "Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại hoặc liên hệ quản trị viên.",
                     Succeeded = false
                 });
             }

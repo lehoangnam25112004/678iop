@@ -87,8 +87,16 @@ public sealed class SmtpEmailSender(
             Credentials = new NetworkCredential(username, smtpPassword)
         };
 
-        await client.SendMailAsync(message);
-        return true;
+        try
+        {
+            await client.SendMailAsync(message);
+            return true;
+        }
+        catch (SmtpException exception)
+        {
+            _logger.LogError(exception, "SMTP email could not be sent.");
+            return false;
+        }
     }
 
     private string? FirstConfigured(string primaryKey, string fallbackKey)
