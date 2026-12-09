@@ -97,7 +97,9 @@ public class UserController(
             return ValidationFailure();
         }
 
-        if (desiredRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
+        var currentRoles = await userManager.GetRolesAsync(user);
+        if (desiredRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase) ||
+            currentRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
         {
             var currentUserId = userManager.GetUserId(User);
             var currentUser = currentUserId is null
@@ -105,11 +107,10 @@ public class UserController(
                 : await userManager.FindByIdAsync(currentUserId);
             if (currentUser is null || !await userManager.IsInRoleAsync(currentUser, "Admin"))
             {
-                return RequestFailure("Chỉ Admin hiện tại mới được gán vai trò Admin.");
+                return RequestFailure("Chỉ Admin hiện tại mới được thay đổi vai trò của tài khoản Admin.");
             }
         }
 
-        var currentRoles = await userManager.GetRolesAsync(user);
         var removingAdmin = currentRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase) &&
                             !desiredRoles.Contains("Admin", StringComparer.OrdinalIgnoreCase);
         if (removingAdmin)

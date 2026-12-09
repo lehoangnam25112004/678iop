@@ -39,12 +39,9 @@
                                 <a class="btn btn-outline-secondary"
                                    href="@Url.Action("Details", "Role", new { id = role.Id })"
                                    data-modal-url="@Url.Action("Details", "Role", new { id = role.Id })">Chi tiết</a>
-                                @if (!string.Equals(role.Name, "Admin", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    <a class="btn btn-outline-info"
-                                       href="@Url.Action("Permissions", "Role", new { id = role.Id })"
-                                       data-modal-url="@Url.Action("Permissions", "Role", new { id = role.Id })">Phân quyền</a>
-                                }
+                                <a class="btn btn-outline-info"
+                                   href="@Url.Action("Permissions", "Role", new { id = role.Id })"
+                                   data-modal-url="@Url.Action("Permissions", "Role", new { id = role.Id })">Phân quyền</a>
                                 @if (!role.IsSystemRole)
                                 {
                                     <a class="btn btn-outline-primary"

@@ -26,6 +26,7 @@
                 <div class="modal-body">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                     <p class="text-muted">Chọn các chức năng mà vai trò này được phép sử dụng. Quyền có hiệu lực ngay sau khi lưu.</p>
+                    <p class="text-muted">Các trang công khai và chức năng đăng xuất luôn được phép, không thuộc ma trận phân quyền.</p>
                     @for (var groupIndex = 0; groupIndex < Model.Groups.Count; groupIndex++)
                     {
                         var group = Model.Groups[groupIndex];

@@ -96,14 +96,12 @@ public sealed class RolePermissionService(
 
         if (!string.Equals(roleName, "User", StringComparison.OrdinalIgnoreCase))
         {
-            return string.Equals(action.ControllerName, "Account", StringComparison.Ordinal) &&
-                   string.Equals(action.ActionName, "Logout", StringComparison.Ordinal);
+            return false;
         }
 
         return (action.ControllerName, action.ActionName) switch
         {
             ("Home", "Index" or "Privacy" or "Error") => true,
-            ("Account", "Logout") => true,
             _ => false
         };
     }
