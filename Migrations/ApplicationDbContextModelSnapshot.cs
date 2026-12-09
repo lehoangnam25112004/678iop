@@ -209,6 +209,149 @@ namespace _678iop.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("_678iop.Models.Book", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCirculating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PublicationYear")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Books", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Books_PublicationYear", "\"PublicationYear\" BETWEEN 1 AND 9999");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Author = "Tác giả A",
+                            Code = "SACH001",
+                            IsCirculating = true,
+                            PublicationYear = 2020,
+                            Title = "Hành trình tri thức"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Author = "Tác giả B",
+                            Code = "SACH002",
+                            IsCirculating = true,
+                            PublicationYear = 2021,
+                            Title = "Khám phá thiên nhiên"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Author = "Tác giả C",
+                            Code = "SACH003",
+                            IsCirculating = false,
+                            PublicationYear = 2018,
+                            Title = "Những trang lịch sử"
+                        });
+                });
+
+            modelBuilder.Entity("_678iop.Models.LoanSlip", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BorrowerName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("LoanDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("LoanFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("LoanSlips", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LoanSlips_Dates", "\"LoanDate\" <> '0001-01-01' AND \"DueDate\" <> '0001-01-01' AND \"DueDate\" >= \"LoanDate\"");
+
+                            t.HasCheckConstraint("CK_LoanSlips_LoanFee", "CAST(\"LoanFee\" AS REAL) >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BookId = 1,
+                            BorrowerName = "Bạn đọc 01",
+                            Code = "PM001",
+                            DueDate = new DateOnly(2026, 1, 19),
+                            LoanDate = new DateOnly(2026, 1, 5),
+                            LoanFee = 10000m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BookId = 1,
+                            BorrowerName = "Bạn đọc 02",
+                            Code = "PM002",
+                            DueDate = new DateOnly(2026, 2, 15),
+                            LoanDate = new DateOnly(2026, 2, 1),
+                            LoanFee = 15000m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BookId = 2,
+                            BorrowerName = "Bạn đọc 03",
+                            Code = "PM003",
+                            DueDate = new DateOnly(2026, 3, 24),
+                            LoanDate = new DateOnly(2026, 3, 10),
+                            LoanFee = 0m
+                        });
+                });
+
             modelBuilder.Entity("_678iop.Models.RolePermission", b =>
                 {
                     b.Property<int>("Id")
@@ -291,6 +434,17 @@ namespace _678iop.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("_678iop.Models.LoanSlip", b =>
+                {
+                    b.HasOne("_678iop.Models.Book", "Book")
+                        .WithMany("LoanSlips")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+                });
+
             modelBuilder.Entity("_678iop.Models.RolePermission", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", "Role")
@@ -300,6 +454,11 @@ namespace _678iop.Migrations
                         .IsRequired();
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("_678iop.Models.Book", b =>
+                {
+                    b.Navigation("LoanSlips");
                 });
 #pragma warning restore 612, 618
         }
