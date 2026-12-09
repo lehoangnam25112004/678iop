@@ -14,6 +14,7 @@
 <body>
     @{
         var canViewHome = await PermissionService.IsAllowedAsync(User, "Home", "Index");
+        var canViewBooks = await PermissionService.IsAllowedAsync(User, "Book", "Index");
         var canViewLoanSlips = await PermissionService.IsAllowedAsync(User, "LoanSlip", "Index");
         var canViewUsers = await PermissionService.IsAllowedAsync(User, "User", "Index");
         var canViewRoles = await PermissionService.IsAllowedAsync(User, "Role", "Index");
@@ -36,6 +37,12 @@
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            @if (canViewBooks)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Book" asp-action="Index">Đầu sách</a>
+                                </li>
+                            }
                             @if (canViewLoanSlips)
                             {
                                 <li class="nav-item">

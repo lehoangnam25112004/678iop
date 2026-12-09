@@ -1,0 +1,67 @@
+@model BookListViewModel
+
+<div class="table-responsive" data-current-page="@Model.CurrentPage">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Mã sách</th>
+                <th scope="col">Tên sách</th>
+                <th scope="col">Tác giả</th>
+                <th scope="col">Năm xuất bản</th>
+                <th scope="col">Trạng thái lưu hành</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Không tìm thấy đầu sách phù hợp.</td></tr>
+            }
+            else
+            {
+                @foreach (var book in Model.Items)
+                {
+                    <tr>
+                        <td>@book.Code</td>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>@book.PublicationYear</td>
+                        <td><span class="badge @(book.IsCirculating ? "bg-success" : "bg-secondary")">@(book.IsCirculating ? "Đang lưu hành" : "Ngừng lưu hành")</span></td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác với sách @book.Code">
+                                <a class="btn btn-outline-secondary" href="@Url.Action("Details", "Book", new { id = book.Id })"
+                                   data-modal-url="@Url.Action("Details", "Book", new { id = book.Id })">Chi tiết</a>
+                                <a class="btn btn-outline-primary" href="@Url.Action("Edit", "Book", new { id = book.Id })"
+                                   data-modal-url="@Url.Action("Edit", "Book", new { id = book.Id })">Sửa</a>
+                                <a class="btn btn-outline-danger" href="@Url.Action("Delete", "Book", new { id = book.Id })"
+                                   data-modal-url="@Url.Action("Delete", "Book", new { id = book.Id })">Xóa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">Tổng số: @Model.TotalItems</small>
+    <nav aria-label="Phân trang đầu sách">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "Book", new { searchTerm = Model.SearchTerm, isCirculating = Model.IsCirculating, page = Model.CurrentPage - 1 })"
+                   data-page="@(Model.CurrentPage - 1)">Trang trước</a>
+            </li>
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">
+                    <a class="page-link" href="@Url.Action("Table", "Book", new { searchTerm = Model.SearchTerm, isCirculating = Model.IsCirculating, page = pageNumber })"
+                       data-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Url.Action("Table", "Book", new { searchTerm = Model.SearchTerm, isCirculating = Model.IsCirculating, page = Model.CurrentPage + 1 })"
+                   data-page="@(Model.CurrentPage + 1)">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>

@@ -1,0 +1,24 @@
+@model Book
+
+<div class="modal fade" tabindex="-1" aria-labelledby="deleteBookTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="deleteBookTitle">Xóa đầu sách</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div data-valmsg-summary="true" class="text-danger mb-3"><ul class="mb-0"></ul></div>
+                    <p>Bạn có chắc muốn xóa đầu sách <strong>@Model.Title</strong> (@Model.Code) không?</p>
+                    <p class="text-danger mb-0">Không thể xóa đầu sách đã có phiếu mượn. Thao tác này không thể hoàn tác.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa đầu sách</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

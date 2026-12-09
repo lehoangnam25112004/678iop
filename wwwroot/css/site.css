@@ -30,7 +30,7 @@ body {
   text-align: start;
 }
 
-.loan-validation, .role-validation {
+.loan-validation, .role-validation, .book-validation {
   display: block;
   min-height: 1.5em;
 }

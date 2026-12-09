@@ -1,13 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const root = document.getElementById("loan-management");
+    const root = document.querySelector("[data-management]");
     if (!root) return;
 
-    const searchForm = document.getElementById("loan-search-form");
-    const searchInput = document.getElementById("loan-search");
-    const bookFilter = document.getElementById("loan-book-filter");
-    const tableContainer = document.getElementById("loan-table-container");
+    const prefix = root.dataset.management;
+    const label = root.dataset.entityLabel;
+    const searchForm = document.getElementById(`${prefix}-search-form`);
+    const searchInput = document.getElementById(`${prefix}-search`);
+    const filter = document.getElementById(root.dataset.filterId);
+    const tableContainer = document.getElementById(`${prefix}-table-container`);
     const modalPlaceholder = document.getElementById("modal-placeholder");
-    const message = document.getElementById("loan-operation-message");
+    const message = document.getElementById(`${prefix}-operation-message`);
     let currentPage = Number(tableContainer.querySelector("[data-current-page]")?.dataset.currentPage || 1);
 
     function showMessage(text, isError) {
@@ -24,10 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadTable(page) {
         const url = new URL(root.dataset.tableUrl, window.location.origin);
         url.searchParams.set("searchTerm", searchInput.value.trim());
-        url.searchParams.set("bookId", bookFilter.value);
+        url.searchParams.set(root.dataset.filterName, filter.value);
         url.searchParams.set("page", String(page));
         const response = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-        if (!response.ok) throw new Error("Không thể tải danh sách phiếu mượn.");
+        if (!response.ok) throw new Error(`Không thể tải danh sách ${label}.`);
         tableContainer.innerHTML = await response.text();
         currentPage = Number(tableContainer.querySelector("[data-current-page]")?.dataset.currentPage || 1);
     }
@@ -62,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const response = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
         if (!response.ok) throw new Error(response.status === 403
             ? "Bạn không có quyền thực hiện thao tác này."
-            : "Không thể tải hộp thoại phiếu mượn.");
+            : `Không thể tải hộp thoại ${label}.`);
         modalPlaceholder.innerHTML = await response.text();
         const modalElement = modalPlaceholder.querySelector(".modal");
         if (!modalElement) {
@@ -115,8 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage(result.message, false);
             await loadTable(currentPage);
         } catch (error) {
-            showValidationErrors(form, { "": [error.message || "Đã xảy ra lỗi khi thao tác phiếu mượn."] });
-            showMessage(error.message || "Đã xảy ra lỗi khi thao tác phiếu mượn.", true);
+            showValidationErrors(form, { "": [error.message || `Đã xảy ra lỗi khi thao tác ${label}.`] });
+            showMessage(error.message || `Đã xảy ra lỗi khi thao tác ${label}.`, true);
         } finally {
             if (button) button.disabled = false;
         }

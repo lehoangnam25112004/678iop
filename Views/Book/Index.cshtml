@@ -1,0 +1,40 @@
+@model BookListViewModel
+@{
+    ViewData["Title"] = "Quản lý đầu sách";
+}
+
+<section id="book-management" data-management="book" data-filter-id="book-status-filter" data-filter-name="isCirculating" data-entity-label="đầu sách" data-table-url="@Url.Action("Table", "Book")">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Quản lý đầu sách</h1>
+            <p class="text-muted mb-0">Tìm kiếm, lọc và quản lý đầu sách.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Create", "Book")">Thêm đầu sách</button>
+    </div>
+    <form id="book-search-form" class="row g-2 mb-3" role="search">
+        <div class="col-sm-8 col-md-5">
+            <label for="book-search" class="visually-hidden">Tìm đầu sách</label>
+            <input id="book-search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   type="search" placeholder="Tìm theo mã sách, tên sách hoặc tác giả..." />
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <label for="book-status-filter" class="visually-hidden">Lọc theo trạng thái lưu hành</label>
+            <select id="book-status-filter" name="isCirculating" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="true" selected="@(Model.IsCirculating == true ? "selected" : null)">Đang lưu hành</option>
+                <option value="false" selected="@(Model.IsCirculating == false ? "selected" : null)">Ngừng lưu hành</option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Áp dụng</button></div>
+    </form>
+    <div id="book-operation-message" class="alert d-none" role="alert"></div>
+    <div id="book-table-container">
+        <partial name="_BookTable" model="Model" />
+    </div>
+    <div id="modal-placeholder"></div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/management.js" asp-append-version="true"></script>
+}

@@ -5,7 +5,7 @@
     var canImport = await PermissionService.IsAllowedAsync(User, "LoanSlipImport", "Index");
 }
 
-<section id="loan-management" data-table-url="@Url.Action("Table", "LoanSlip")">
+<section id="loan-management" data-management="loan" data-filter-id="loan-book-filter" data-filter-name="bookId" data-entity-label="phiếu mượn" data-table-url="@Url.Action("Table", "LoanSlip")">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div>
             <h1 class="h2 mb-1">Quản lý phiếu mượn</h1>
@@ -48,5 +48,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/loanslips.js" asp-append-version="true"></script>
+    <script src="~/js/management.js" asp-append-version="true"></script>
 }

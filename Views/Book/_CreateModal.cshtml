@@ -1,0 +1,48 @@
+@model BookFormViewModel
+
+<div class="modal fade" tabindex="-1" aria-labelledby="createBookTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="createBookTitle">Thêm đầu sách</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div data-valmsg-summary="true" class="text-danger mb-3"><ul class="mb-0"></ul></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Code" class="form-label"></label>
+                            <input asp-for="Code" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="Code" class="text-danger book-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger book-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Author" class="form-label"></label>
+                            <input asp-for="Author" class="form-control" />
+                            <span asp-validation-for="Author" class="text-danger book-validation"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PublicationYear" class="form-label"></label>
+                            <input asp-for="PublicationYear" class="form-control" type="number" min="1" max="9999" />
+                            <span asp-validation-for="PublicationYear" class="text-danger book-validation"></span>
+                        </div>
+                        <div class="col-12 mb-3 form-check ms-2">
+                            <input asp-for="IsCirculating" class="form-check-input" />
+                            <label asp-for="IsCirculating" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm đầu sách</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

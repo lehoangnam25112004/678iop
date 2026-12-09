@@ -1,0 +1,23 @@
+@model Book
+
+<div class="modal fade" tabindex="-1" aria-labelledby="detailBookTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="detailBookTitle">Chi tiết đầu sách</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã sách</dt><dd class="col-sm-7">@Model.Code</dd>
+                    <dt class="col-sm-5">Tên sách</dt><dd class="col-sm-7">@Model.Title</dd>
+                    <dt class="col-sm-5">Tác giả</dt><dd class="col-sm-7">@Model.Author</dd>
+                    <dt class="col-sm-5">Năm xuất bản</dt><dd class="col-sm-7">@Model.PublicationYear</dd>
+                    <dt class="col-sm-5">Trạng thái lưu hành</dt>
+                    <dd class="col-sm-7">@(Model.IsCirculating ? "Đang lưu hành" : "Ngừng lưu hành")</dd>
+                </dl>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button></div>
+        </div>
+    </div>
+</div>
