@@ -1,0 +1,111 @@
+@model LoanSlipImportViewModel
+@{
+    ViewData["Title"] = "Nhập phiếu mượn từ Excel";
+}
+
+<section>
+    <div class="mb-3">
+        <h1 class="h2 mb-1">Nhập phiếu mượn từ Excel</h1>
+        <p class="text-muted mb-0">Chỉ nhận tệp .xlsx, tối đa 5 MB và 2.000 dòng. Dữ liệu được kiểm tra trước khi xác nhận ghi.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">1. Tải mẫu và chọn tệp</h2>
+            <a class="btn btn-outline-secondary mb-3" asp-action="Template">Tải file mẫu</a>
+            <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="import-file" class="form-label">Tệp .xlsx</label>
+                        <input id="import-file" name="file" type="file" accept=".xlsx" class="form-control" required />
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary">Kiểm tra và xem trước</button>
+                    </div>
+                </div>
+            </form>
+            <p class="small text-muted mt-3 mb-0">
+                Nhập mã phiếu và mã sách dưới dạng văn bản; mã sách phải có trong hệ thống.
+                Ngày theo định dạng yyyy-MM-dd, dd/MM/yyyy hoặc ô ngày Excel.
+                Mã phiếu phân biệt chữ hoa và chữ thường.
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Preview is not null)
+    {
+        var preview = Model.Preview;
+        <section aria-labelledby="preview-title">
+            <h2 id="preview-title" class="h5">2. Xem trước dữ liệu</h2>
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <span class="badge text-bg-primary">Tổng dòng: @preview.Rows.Count</span>
+                <span class="badge text-bg-success">Hợp lệ: @(preview.Rows.Count - preview.ErrorRows)</span>
+                <span class="badge text-bg-danger">Có lỗi: @preview.ErrorRows</span>
+                <span class="badge text-bg-warning">Trùng mã hiện có: @preview.DuplicateRows</span>
+            </div>
+            @if (preview.ErrorRows > 0)
+            {
+                <div class="alert alert-danger">Hãy sửa các dòng lỗi trong tệp rồi tải lên lại. Không có dữ liệu nào được ghi khi còn lỗi.</div>
+            }
+            else if (preview.DuplicateRows > 0)
+            {
+                <div class="alert alert-warning">Chọn bỏ qua để giữ phiếu hiện có, hoặc ghi đè để cập nhật phiếu trùng mã. Các mã mới sẽ được thêm.</div>
+            }
+            <div class="table-responsive mb-3">
+                <table class="table table-sm table-striped align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Dòng</th><th scope="col">Mã phiếu</th><th scope="col">Người mượn</th>
+                            <th scope="col">Ngày mượn</th><th scope="col">Hạn trả</th><th scope="col">Phí mượn</th>
+                            <th scope="col">Mã sách</th><th scope="col">Kết quả kiểm tra</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in preview.Rows)
+                        {
+                            <tr class="@(row.Errors.Count > 0 ? "table-danger" : string.Empty)">
+                                <td>@row.RowNumber</td><td>@row.Code</td><td>@row.BorrowerName</td>
+                                <td>@row.LoanDate</td><td>@row.DueDate</td><td>@row.LoanFee</td><td>@row.BookCode</td>
+                                <td>
+                                    @if (row.Errors.Count > 0)
+                                    {
+                                        <span class="text-danger">@string.Join(" ", row.Errors)</span>
+                                    }
+                                    else if (row.IsDuplicate)
+                                    {
+                                        <span class="text-warning-emphasis">Trùng mã đang có</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">Hợp lệ</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (preview.CanConfirm)
+            {
+                <form asp-action="Confirm" method="post" class="d-flex flex-wrap gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="token" value="@preview.Token" />
+                    <button type="submit" name="mode" value="Skip" class="btn btn-outline-primary">Bỏ qua mã trùng</button>
+                    <button type="submit" name="mode" value="Overwrite" class="btn btn-danger">Ghi đè mã trùng</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Chỉ ghi sau khi xác nhận; toàn bộ lần nhập được xử lý trong một giao dịch.</p>
+            }
+        </section>
+    }
+    <a class="btn btn-outline-secondary mt-3" asp-controller="LoanSlip" asp-action="Index">Quay lại phiếu mượn</a>
+</section>
