@@ -194,7 +194,7 @@ public class RoleController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(string id, RoleFormViewModel model)
+    public async Task<IActionResult> Edit([FromRoute] string id, RoleFormViewModel model)
     {
         if (!string.Equals(id, model.Id, StringComparison.Ordinal))
         {
@@ -259,6 +259,7 @@ public class RoleController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(string id)
     {
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         var role = await roleManager.FindByIdAsync(id);
         if (role is null)
         {
@@ -282,6 +283,7 @@ public class RoleController(
             return ValidationFailure("Không thể xóa vai trò.");
         }
 
+        await transaction.CommitAsync();
         return Ok(new { message = "Đã xóa vai trò." });
     }
 
@@ -337,7 +339,10 @@ public class RoleController(
     {
         foreach (var error in result.Errors)
         {
-            ModelState.AddModelError(nameof(RoleFormViewModel.Name), error.Description);
+            ModelState.AddModelError(nameof(RoleFormViewModel.Name),
+                error.Code == nameof(IdentityErrorDescriber.DuplicateRoleName)
+                    ? "Tên vai trò đã tồn tại."
+                    : error.Description);
         }
     }
 

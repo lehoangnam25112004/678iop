@@ -67,6 +67,7 @@ public class UserController(
             return ValidationFailure();
         }
 
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         var user = await userManager.FindByIdAsync(model.UserId);
         if (user is null)
         {
@@ -136,7 +137,6 @@ public class UserController(
             .Except(currentRoles, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         if (rolesToRemove.Length > 0)
         {
             var removeResult = await userManager.RemoveFromRolesAsync(user, rolesToRemove);
@@ -188,15 +188,29 @@ public class UserController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetLockout(string id, bool isLocked)
+    public async Task<IActionResult> SetLockout(string id, bool? isLocked)
     {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            ModelState.AddModelError(nameof(id), "Vui lòng chọn tài khoản.");
+        }
+        if (!isLocked.HasValue && ModelState.IsValid)
+        {
+            ModelState.AddModelError(nameof(isLocked), "Vui lòng chọn trạng thái tài khoản.");
+        }
+        if (!ModelState.IsValid)
+        {
+            return ValidationFailure();
+        }
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         var user = await userManager.FindByIdAsync(id);
         if (user is null)
         {
             return NotFound();
         }
 
-        if (isLocked)
+        if (isLocked!.Value)
         {
             if (user.Id == userManager.GetUserId(User))
             {
@@ -219,7 +233,7 @@ public class UserController(
             }
         }
 
-        var lockoutEnd = isLocked ? DateTimeOffset.UtcNow.AddYears(100) : (DateTimeOffset?)null;
+        var lockoutEnd = isLocked.Value ? DateTimeOffset.UtcNow.AddYears(100) : (DateTimeOffset?)null;
         var lockoutResult = await userManager.SetLockoutEndDateAsync(user, lockoutEnd);
         if (!lockoutResult.Succeeded)
         {
@@ -234,7 +248,8 @@ public class UserController(
             return ValidationFailure("Không thể cập nhật trạng thái tài khoản.");
         }
 
-        return Ok(new { message = isLocked ? "Đã khóa tài khoản." : "Đã mở khóa tài khoản." });
+        await transaction.CommitAsync();
+        return Ok(new { message = isLocked.Value ? "Đã khóa tài khoản." : "Đã mở khóa tài khoản." });
     }
 
     private async Task<UserListViewModel> BuildListAsync(string? searchTerm, int page)
@@ -262,7 +277,7 @@ public class UserController(
                 UserName = user.UserName ?? string.Empty,
                 EmailConfirmed = user.EmailConfirmed,
                 LockoutEnd = user.LockoutEnd,
-                IsLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow,
+                IsLocked = user.LockoutEnabled && user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow,
                 IsCurrentUser = user.Id == userManager.GetUserId(User)
             })
             .ToListAsync();
@@ -297,7 +312,7 @@ public class UserController(
 
     private static bool IsLocked(ApplicationUser user)
     {
-        return user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow;
+        return user.LockoutEnabled && user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow;
     }
 
     private void AddIdentityErrors(IdentityResult result)

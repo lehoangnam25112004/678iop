@@ -6,13 +6,13 @@
             <form asp-action="SetLockout" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model.Id" />
-                <input type="hidden" name="isLocked" value="@(!Model.IsLocked)" />
+                <input type="hidden" name="isLocked" value="@(Model.IsLocked ? "false" : "true")" />
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="lockoutTitle">@(Model.IsLocked ? "Mở khóa tài khoản" : "Khóa tài khoản")</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div data-valmsg-summary="true" class="text-danger mb-3"><ul class="mb-0"></ul></div>
                     <p>Bạn có chắc muốn @(Model.IsLocked ? "mở khóa" : "khóa") tài khoản <strong>@Model.Email</strong>?</p>
                 </div>
                 <div class="modal-footer">

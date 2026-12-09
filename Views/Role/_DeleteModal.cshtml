@@ -10,7 +10,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div data-valmsg-summary="true" class="text-danger mb-3"><ul class="mb-0"></ul></div>
                     <p>Bạn có chắc muốn xóa vai trò <strong>@Model.Name</strong> không?</p>
                     @if (Model.IsSystemRole)
                     {

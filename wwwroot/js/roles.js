@@ -79,6 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         form.querySelectorAll("[data-valmsg-for]").forEach((element) => {
             element.textContent = "";
+            element.classList.remove("field-validation-error");
+            element.classList.add("field-validation-valid");
         });
 
         for (const [field, messages] of Object.entries(errors || {})) {
@@ -96,6 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 .find((element) => element.dataset.valmsgFor.toLowerCase() === field.toLowerCase());
             if (validationMessage) {
                 validationMessage.textContent = text;
+                validationMessage.classList.remove("field-validation-valid");
+                validationMessage.classList.add("field-validation-error");
             } else if (summary) {
                 const list = summary.querySelector("ul") || document.createElement("ul");
                 const item = document.createElement("li");
